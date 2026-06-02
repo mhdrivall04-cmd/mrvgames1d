@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matematika Seru!</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f0ff;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  #app { width: 100%; max-width: 480px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .center { text-align: center; }
+
+  .big-title { font-size: 30px; font-weight: 700; color: #3C3489; margin-bottom: 8px; }
+  .sub { font-size: 15px; color: #888; margin-bottom: 1.5rem; }
+
+  .char-bubble {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 72px; height: 72px; border-radius: 50%;
+    font-size: 40px; margin-bottom: 12px;
+    border: 2px solid #e0daf8;
+    background: #f3f0ff;
+  }
+
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 380px; margin: 0 auto 1.5rem; }
+  .menu-card {
+    background: #fff;
+    border: 2px solid #e0daf8;
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s, background 0.15s;
+    text-align: center;
+  }
+  .menu-card:hover { border-color: #7F77DD; transform: scale(1.03); }
+  .menu-card.selected { border-color: #534AB7; background: #EEEDFE; }
+  .menu-card .card-icon { font-size: 34px; margin-bottom: 8px; }
+  .menu-card .card-label { font-size: 15px; font-weight: 600; color: #3C3489; }
+  .menu-card .card-desc { font-size: 12px; color: #888; margin-top: 4px; }
+
+  .btn-start {
+    background: #534AB7; color: #fff; border: none;
+    padding: 14px 48px; border-radius: 12px;
+    font-size: 18px; font-weight: 600; cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: block; margin: 0 auto;
+  }
+  .btn-start:hover { background: #3C3489; }
+  .btn-start:active { transform: scale(0.97); }
+  .btn-start:disabled { background: #ccc; cursor: not-allowed; }
+
+  .hud {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff;
+    border-radius: 14px;
+    padding: 10px 16px; margin-bottom: 1.2rem;
+    border: 1px solid #e0daf8;
+    box-shadow: 0 2px 8px rgba(83,74,183,0.06);
+  }
+  .hud-item { text-align: center; }
+  .hud-label { font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 0.06em; }
+  .hud-val { font-size: 22px; font-weight: 700; color: #222; }
+  .hud-val.purple { color: #534AB7; }
+  .hud-val.gold { color: #BA7517; }
+
+  .progress-bar-wrap { background: #e0daf8; border-radius: 99px; height: 9px; margin-bottom: 1.3rem; overflow: hidden; }
+  .progress-bar { height: 9px; border-radius: 99px; background: linear-gradient(90deg, #7F77DD, #534AB7); transition: width 0.4s; }
+
+  .question-card {
+    background: #fff;
+    border: 1px solid #e0daf8;
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 12px rgba(83,74,183,0.07);
+  }
+  .question-text { font-size: 40px; font-weight: 700; color: #3C3489; margin-bottom: 4px; }
+  .question-hint { font-size: 14px; color: #888; margin-top: 8px; }
+
+  .answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 380px; margin: 0 auto; }
+  .ans-btn {
+    background: #fff;
+    border: 2px solid #e0daf8;
+    border-radius: 14px;
+    padding: 16px; font-size: 28px; font-weight: 700;
+    color: #3C3489; cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, transform 0.1s;
+    box-shadow: 0 2px 6px rgba(83,74,183,0.05);
+  }
+  .ans-btn:hover:not(:disabled) { border-color: #7F77DD; background: #EEEDFE; }
+  .ans-btn:active:not(:disabled) { transform: scale(0.95); }
+  .ans-btn.correct { border-color: #1D9E75; background: #E1F5EE; color: #0F6E56; }
+  .ans-btn.wrong { border-color: #D85A30; background: #FAECE7; color: #993C1D; }
+  .ans-btn:disabled { cursor: default; }
+
+  .feedback { text-align: center; font-size: 22px; font-weight: 600; margin: 1rem 0 0.5rem; min-height: 36px; }
+  .feedback.ok { color: #1D9E75; }
+  .feedback.nope { color: #D85A30; }
+
+  .result-card {
+    background: #fff;
+    border: 1px solid #e0daf8;
+    border-radius: 20px;
+    padding: 2.5rem 1.5rem;
+    text-align: center; max-width: 400px; margin: 0 auto;
+    box-shadow: 0 4px 20px rgba(83,74,183,0.1);
+  }
+  .result-trophy { font-size: 64px; margin-bottom: 12px; }
+  .result-title { font-size: 28px; font-weight: 700; margin-bottom: 6px; color: #3C3489; }
+  .result-sub { font-size: 15px; color: #888; margin-bottom: 1.5rem; }
+  .score-big { font-size: 60px; font-weight: 700; color: #534AB7; }
+  .score-label { font-size: 14px; color: #aaa; margin-bottom: 1.5rem; }
+  .stars { font-size: 36px; margin-bottom: 1.5rem; letter-spacing: 4px; }
+
+  .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn-sec {
+    background: #f3f0ff; color: #534AB7;
+    border: 1.5px solid #c9c4f0;
+    padding: 10px 22px; border-radius: 10px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: background 0.12s;
+  }
+  .btn-sec:hover { background: #e0daf8; }
+
+  #confetti-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 9999;
+  }
+
+  .level-badge {
+    display: inline-block;
+    background: #EEEDFE; color: #534AB7;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 99px;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    margin-bottom: 10px;
+    border: 1px solid #c9c4f0;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div id="app">
+
+  <!-- MENU SCREEN -->
+  <div id="menu-screen" class="screen active">
+    <div class="center">
+      <div class="char-bubble">🧮</div>
+      <div class="big-title">Matematika Seru!</div>
+      <div class="sub">Pilih tema soal yang ingin kamu mainkan</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-card" id="card-plus" onclick="selectTheme('plus')">
+        <div class="card-icon">➕</div>
+        <div class="card-label">Penjumlahan</div>
+        <div class="card-desc">Menambahkan angka</div>
+      </div>
+      <div class="menu-card" id="card-minus" onclick="selectTheme('minus')">
+        <div class="card-icon">➖</div>
+        <div class="card-label">Pengurangan</div>
+        <div class="card-desc">Mengurangi angka</div>
+      </div>
+      <div class="menu-card" id="card-mix" onclick="selectTheme('mix')" style="grid-column:1/-1;">
+        <div class="card-icon">🎲</div>
+        <div class="card-label">Campur (Keduanya)</div>
+        <div class="card-desc">Penjumlahan &amp; Pengurangan</div>
+      </div>
+    </div>
+    <button class="btn-start" id="btn-start" onclick="startGame()" disabled>▶ Mulai Bermain</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="screen">
+    <div class="hud">
+      <div class="hud-item">
+        <div class="hud-label">Level</div>
+        <div class="hud-val purple" id="hud-level">1</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Soal</div>
+        <div class="hud-val" id="hud-q">1 / 10</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Skor</div>
+        <div class="hud-val gold" id="hud-score">0</div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+    <div class="question-card">
+      <div class="level-badge" id="q-level-badge">Level 1</div>
+      <div class="question-text" id="q-text">2 + 3 = ?</div>
+      <div class="question-hint" id="q-hint">🐱 Pilih jawaban yang benar!</div>
+    </div>
+    <div class="answer-grid" id="ans-grid"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen" class="screen">
+    <div class="result-card">
+      <div class="result-trophy" id="res-trophy">🏆</div>
+      <div class="result-title" id="res-title">Luar Biasa!</div>
+      <div class="result-sub" id="res-sub">Kamu telah menyelesaikan semua soal</div>
+      <div class="score-big" id="res-score">0</div>
+      <div class="score-label">Poin Total</div>
+      <div class="stars" id="res-stars">⭐⭐⭐</div>
+      <div class="btn-row">
+        <button class="btn-sec" onclick="showMenu()">📋 Pilih Menu</button>
+        <button class="btn-start" style="padding:11px 26px;font-size:15px;" onclick="restartGame()">▶ Main Lagi</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let theme = null, score = 0, qIndex = 0;
+  let questions = [], usedQ = {};
+
+  const TOTAL_Q = 10;
+  const EMOJIS = ['🐱','🐶','🦊','🐸','🐧','🦁','🐼','🐨','🐯','🦄'];
+
+  function selectTheme(t) {
+    theme = t;
+    document.querySelectorAll('.menu-card').forEach(c => c.classList.remove('selected'));
+    const map = { plus: 'card-plus', minus: 'card-minus', mix: 'card-mix' };
+    document.getElementById(map[t]).classList.add('selected');
+    document.getElementById('btn-start').disabled = false;
+  }
+
+  function genQuestion(lv, type) {
+    const maxA = Math.min(3 + lv * 2, 20);
+    const maxB = Math.min(2 + lv, 15);
+    let a, b, op, ans, key;
+    const used = usedQ[type] || [];
+    for (let tries = 0; tries < 40; tries++) {
+      a = Math.floor(Math.random() * maxA) + 1;
+      b = Math.floor(Math.random() * maxB) + 1;
+      if (type === 'minus') {
+        if (a < b) [a, b] = [b, a];
+        if (a === b) continue;
+        op = '-'; ans = a - b;
+      } else {
+        op = '+'; ans = a + b;
+      }
+      key = a + op + b;
+      if (!used.includes(key)) {
+        usedQ[type] = used;
+        used.push(key);
+        return { text: a + ' ' + op + ' ' + b + ' = ?', ans, op, lv };
+      }
+    }
+    return { text: a + ' ' + op + ' ' + b + ' = ?', ans, op, lv };
+  }
+
+  function buildQuestions() {
+    questions = [];
+    usedQ = { plus: [], minus: [] };
+    for (let i = 0; i < TOTAL_Q; i++) {
+      const lv = Math.floor(i / 2) + 1;
+      let type = theme;
+      if (theme === 'mix') type = i % 2 === 0 ? 'plus' : 'minus';
+      questions.push(genQuestion(lv, type));
+    }
+  }
+
+  function startGame() {
+    if (!theme) return;
+    buildQuestions();
+    score = 0; qIndex = 0;
+    showScreen('game-screen');
+    renderQ();
+  }
+
+  function restartGame() {
+    buildQuestions();
+    score = 0; qIndex = 0;
+    showScreen('game-screen');
+    renderQ();
+  }
+
+  function showMenu() {
+    showScreen('menu-screen');
+  }
+
+  function renderQ() {
+    const q = questions[qIndex];
+    document.getElementById('hud-level').textContent = q.lv;
+    document.getElementById('hud-q').textContent = (qIndex + 1) + ' / ' + TOTAL_Q;
+    document.getElementById('hud-score').textContent = score;
+    document.getElementById('prog-bar').style.width = ((qIndex / TOTAL_Q) * 100) + '%';
+    document.getElementById('q-text').textContent = q.text;
+    document.getElementById('q-level-badge').textContent = 'Level ' + q.lv;
+    document.getElementById('q-hint').textContent = EMOJIS[qIndex % EMOJIS.length] + ' Pilih jawaban yang benar!';
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+
+    const choices = makeChoices(q.ans);
+    const grid = document.getElementById('ans-grid');
+    grid.innerHTML = '';
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'ans-btn';
+      btn.textContent = c;
+      btn.onclick = () => checkAns(c, q.ans, q.lv);
+      grid.appendChild(btn);
+    });
+  }
+
+  function makeChoices(correct) {
+    const set = new Set([correct]);
+    let attempts = 0;
+    while (set.size < 4 && attempts < 50) {
+      attempts++;
+      const off = Math.floor(Math.random() * 8) - 4;
+      const v = correct + off;
+      if (v >= 0 && v !== correct) set.add(v);
+    }
+    return [...set].sort(() => Math.random() - 0.5);
+  }
+
+  function checkAns(chosen, correct, lv) {
+    const btns = document.querySelectorAll('.ans-btn');
+    btns.forEach(b => {
+      b.disabled = true;
+      if (parseInt(b.textContent) === correct) b.classList.add('correct');
+      else if (parseInt(b.textContent) === chosen && chosen !== correct) b.classList.add('wrong');
+    });
+    const fb = document.getElementById('feedback');
+    if (chosen === correct) {
+      const pts = 10 * lv;
+      score += pts;
+      fb.textContent = '✅ Betul! +' + pts + ' poin';
+      fb.className = 'feedback ok';
+      launchConfetti(false);
+      playCorrectSound();
+    } else {
+      fb.textContent = '❌ Jawabannya ' + correct + '. Semangat!';
+      fb.className = 'feedback nope';
+      playWrongSound();
+    }
+    setTimeout(() => {
+      qIndex++;
+      if (qIndex >= TOTAL_Q) showResult();
+      else renderQ();
+    }, 1300);
+  }
+
+  function showResult() {
+    document.getElementById('prog-bar').style.width = '100%';
+    document.getElementById('res-score').textContent = score;
+    const maxScore = TOTAL_Q * 10 * 5.5;
+    const pct = score / maxScore;
+    let trophy, title, sub, stars;
+    if (pct >= 0.85) {
+      trophy = '🏆'; title = 'Luar Biasa!'; sub = 'Kamu Juara Matematika! 🎉'; stars = '⭐⭐⭐';
+      launchConfetti(true);
+    } else if (pct >= 0.6) {
+      trophy = '🥈'; title = 'Bagus Sekali!'; sub = 'Hampir sempurna, terus berlatih!'; stars = '⭐⭐';
+    } else {
+      trophy = '🌟'; title = 'Tetap Semangat!'; sub = 'Latihan lagi ya, kamu pasti bisa!'; stars = '⭐';
+    }
+    document.getElementById('res-trophy').textContent = trophy;
+    document.getElementById('res-title').textContent = title;
+    document.getElementById('res-sub').textContent = sub;
+    document.getElementById('res-stars').textContent = stars;
+    showScreen('result-screen');
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function launchConfetti(big) {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const count = big ? 200 : 80;
+    const colors = ['#7F77DD','#1D9E75','#EF9F27','#D4537E','#378ADD','#D85A30','#534AB7','#BA7517'];
+    const pieces = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: -10 - Math.random() * 60,
+      r: 5 + Math.random() * 7,
+      d: 2.5 + Math.random() * 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.random() * 10 - 5,
+      tiltAngle: Math.random() * 360,
+      tiltSpeed: 2 + Math.random() * 4,
+      shape: Math.random() > 0.5 ? 'circle' : 'rect',
+      opacity: 1
+    }));
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(p.opacity, 0);
+        ctx.fillStyle = p.color;
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.tiltAngle * Math.PI) / 180);
+        if (p.shape === 'circle') {
+          ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 2 * Math.PI); ctx.fill();
+        } else {
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+        }
+        ctx.restore();
+        p.y += p.d;
+        p.x += Math.sin(frame * 0.02 + p.tilt) * 1.5;
+        p.tiltAngle += p.tiltSpeed;
+        p.opacity -= big ? 0.004 : 0.01;
+      });
+      frame++;
+      if (pieces.some(p => p.opacity > 0)) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+
+
+  // ===== SOUND EFFECTS =====
+  function playCorrectSound() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+    osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.4);
+  }
+
+  function playWrongSound() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(220, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.35);
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  }
+
+</script>
+</body>
+</html>
